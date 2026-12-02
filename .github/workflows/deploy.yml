@@ -107,7 +107,7 @@ jobs:
         env:
           HOST: ${{ secrets.ORACLE_HOST }}
         run: |
-          rsync -rlptvz --delete -e "ssh -i $RUNNER_TEMP/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes" ./dist/ "site-akpandeya@$HOST:./"
+          rsync -rlptvz --delete --chmod=D755,F644 -e "ssh -i $RUNNER_TEMP/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes" ./dist/ "site-akpandeya@$HOST:./"
 
       - name: Cleanup
         if: always()
