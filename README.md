@@ -80,16 +80,19 @@ Your content here...
 
 ## Deployment
 
-The site automatically deploys to Oracle Cloud on every push to the `main` branch.
+The site deploys from GitHub Actions on every push to the `main` branch. After lint, tests and the build pass, the workflow rsyncs `dist/` into `/var/www/akpandeya.com` on the Oracle Cloud VM as user `site-akpandeya`.
+
+The workflow uses two repository secrets:
+
+- `DEPLOY_SSH_KEY` — deploy key restricted on the server to `rrsync -wo /var/www/akpandeya.com` for `site-akpandeya`
+- `ORACLE_HOST` — SSH host for the VM; its Ed25519 host key is pinned in `.github/workflows/deploy.yml`
 
 ### Manual Deployment
 
-```bash
-# Build the site
-npm run build
+A manual deploy means dispatching the workflow (there is no direct rsync from a local machine):
 
-# Deploy to Oracle VM (requires SSH access)
-rsync -avz --delete ./dist/ ubuntu@141.144.233.15:/var/www/akpandeya.com/
+```bash
+gh workflow run deploy.yml
 ```
 
 ## Performance
