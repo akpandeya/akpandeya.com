@@ -42,10 +42,16 @@ gh auth status                      # GitHub CLI authentication
 
 ### SSH Configuration
 
-**Oracle Infrastructure Access** (for deployment):
+**Oracle Infrastructure Access** (for infrastructure repositories, not this website):
 - **SSH alias**: `exterminator` (defined in `~/.ssh/config`)
 - **Auth**: 1Password SSH Agent (requires manual approval)
-- **Purpose**: Website deployment via rsync
+- **Purpose**: Infrastructure deployment, not website deployment
+
+**Website deployment** runs from GitHub Actions on push to `main`. It uses the `DEPLOY_SSH_KEY` secret, restricted on the server to `rrsync -wo /var/www/akpandeya.com` as user `site-akpandeya`, and the `ORACLE_HOST` secret. The host key is pinned in `.github/workflows/deploy.yml`. A manual deploy is dispatching the workflow:
+
+```bash
+gh workflow run deploy.yml
+```
 
 ## Tech Stack
 
@@ -54,7 +60,7 @@ gh auth status                      # GitHub CLI authentication
 - **Styling:** Tailwind CSS 4.1.18 (CSS-first configuration)
 - **Testing:** Vitest 4.0
 - **CI/CD:** GitHub Actions
-- **Deployment:** Oracle Cloud VM via rsync
+- **Deployment:** GitHub Actions via restricted rsync key to Oracle Cloud VM
 
 ## Common Commands
 
@@ -172,7 +178,7 @@ src/
 2. **Test:** Run Vitest with coverage
 3. **Coverage:** Enforce 80% minimum threshold
 4. **Build:** Generate static site
-5. **Deploy:** Rsync to Oracle Cloud (main branch only)
+5. **Deploy:** Rsync to Oracle Cloud using the restricted `DEPLOY_SSH_KEY` as `site-akpandeya` (main branch only)
 
 ### Status Checks
 
@@ -181,6 +187,8 @@ All checks must pass before deployment:
 - Tests passing
 - Coverage threshold met
 - Build successful
+
+Deployment requires the `DEPLOY_SSH_KEY` and `ORACLE_HOST` secrets. The server restricts the key to `rrsync -wo /var/www/akpandeya.com` for `site-akpandeya`; the host key is pinned in the workflow. A manual deploy is dispatching it with `gh workflow run deploy.yml`.
 
 ## Common Tasks
 
